@@ -96,7 +96,7 @@ pack() {
     tar czf full-data.tar.gz main.tex generated -C "$stage" anc
     echo "Packed full-data.tar.gz, every file, for Zenodo ($(tar tzf full-data.tar.gz | grep -c .) entries, $(du -h full-data.tar.gz | cut -f1))"
   fi
-  # arXiv takes a small bundle: the large files stay in the Zenodo record (doi:10.5281/zenodo.23749773,
+  # arXiv takes a small bundle: the large files stay in the Zenodo record (doi:10.5281/zenodo.23749772,
   # its arxiv.tar.gz), named with their digests in anc/README.md. Their .sha256 files are kept here.
   ( cd "$stage/anc"
     rm -f analysis/analysis.json analysis/analysis.v*.json analysis/log-matrix.*.json
