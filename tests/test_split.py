@@ -225,3 +225,33 @@ def test_a_parameter_handed_on_unchanged_is_free_under_function_injection():
     assert not sp.split(method(body, vars_)).feasible
     r = sp.split(method(body, vars_), p=sp.FRAMEWORK)
     assert r.feasible and r.width <= 3
+
+
+def test_a_literal_declared_before_a_loop_that_writes_it_is_an_input_inside_the_loop():
+    # 3: int count = 0;  4: for (...) {  5: count++;  6: }  7: use(count);
+    # 3: int last = 0;   4: for (...) {  5: use(last);  6: last = v;  7: }
+    M = sp.Method({"lines": list(range(1, 10)), "tree": seq(1, 9), "loops": [[4, 6]], "vars": [
+        V("count", lw.LOCAL, refs=[5, 7], defs=[3, 5], lit=1, decl=3),
+    ]})
+    s = M.seam(5, 5)
+    assert s.inputs == ("count",)               # the previous iteration's value
+    assert s.outputs == ("count",)
+    assert s.moved == ()
+    # the whole loop as the run: every touch in the loop is inside it, so the literal still moves
+    W = sp.Method({"lines": list(range(1, 10)), "tree": seq(1, 9), "loops": [[4, 6]], "vars": [
+        V("count", lw.LOCAL, refs=[5], defs=[3, 5], lit=1, decl=3),
+    ]})
+    assert W.seam(4, 6).moved == ("count",) and W.seam(4, 6).inputs == ()
+    L = sp.Method({"lines": list(range(1, 10)), "tree": seq(1, 9), "loops": [[4, 7]], "vars": [
+        V("last", lw.LOCAL, refs=[5], defs=[3, 6], lit=1, decl=3),
+    ]})
+    assert L.seam(5, 5).inputs == ("last",)
+    assert L.seam(5, 5).moved == ()
+
+
+def test_a_literal_the_loop_only_reads_still_moves():
+    M = sp.Method({"lines": list(range(1, 10)), "tree": seq(1, 9), "loops": [[4, 6]], "vars": [
+        V("k", lw.LOCAL, refs=[5], defs=[3], lit=1, decl=3),     # int k = 3; for (...) { use(k); }
+    ]})
+    assert M.seam(5, 5).inputs == ()
+    assert M.seam(5, 5).moved == ("k",)

@@ -188,7 +188,7 @@ class Method:
             if v[lw.LIT] and v[lw.FIRST] in defs and v[lw.FIRST] not in refs:
                 decl = v[lw.FIRST]       # a literal initializer: a definition, not a use
             touches = sorted(set(refs) | set(defs) | set(muts))
-            self.vars.append((v[lw.NAME], v[lw.KIND], refs, defs, muts, touches, decl))
+            self.vars.append((v[lw.NAME], v[lw.KIND], refs, defs, muts, touches, decl, v[lw.FIRST]))
         self._seams: dict = {}
 
     def lines(self, lo: int, hi: int) -> int:
@@ -203,7 +203,7 @@ class Method:
     def _seam(self, lo: int, hi: int) -> Seam:
         inputs, outputs, moved, fread, fwrit, passed = [], [], [], [], [], []
         enclosing = [(a, b) for a, b in self.loops if a < lo and hi <= b]
-        for name, kind, refs, defs, muts, touches, decl in self.vars:
+        for name, kind, refs, defs, muts, touches, decl, first in self.vars:
             if kind == lw.FIELD:
                 if _any(refs, lo, hi) or _any(defs, lo, hi) or _any(muts, lo, hi):
                     if _any(defs, lo, hi) or _any(muts, lo, hi):
@@ -214,6 +214,10 @@ class Method:
             if not _any_but(touches, lo, hi, decl):
                 continue
             before = _any_below(refs, lo) or _any_below(muts, lo) or _any_below_but(defs, lo, decl)
+            if not before:
+                # declared before an enclosing loop and written in it: the run reads the value the previous
+                # iteration left, so a literal declaration cannot move into the piece across the back edge
+                before = any(first < a and _any(defs, a, b) for a, b in enclosing)
             after = _any_above(touches, hi)
             written = _any(defs, lo, hi)
             if kind == lw.PARAM and not _any_below(defs, lo) and not _any_below(muts, lo):
@@ -492,7 +496,7 @@ def _remainder_locked(M: Method, cuts: list, p: Params) -> bool:
         return not any(lo <= line <= hi for lo, hi, *_ in cuts)
     if any(outside(x) for x in M.own_calls):
         return True
-    for name, kind, refs, defs, muts, touches, decl in M.vars:
+    for name, kind, refs, defs, muts, touches, decl, _first in M.vars:
         if kind != lw.FIELD:
             continue
         if any(outside(x) for x in defs) or any(outside(x) for x in muts):

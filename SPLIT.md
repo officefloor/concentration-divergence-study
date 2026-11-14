@@ -11,6 +11,26 @@
 > analysis showed that price wrong. What is measured here is the sinew itself: the data that
 > has to cross a seam, counted where the seam would be cut.
 
+> **Correction (14 November 2026), after publication.** `scripts/split.py` up to commit `f23dc66`,
+> the version the paper and its Zenodo record used, left out an input of a run inside a loop: a
+> local declared before the loop with a literal (`int count = 0`) and written in it was neither an
+> input nor moved when the run was its only touch in the loop, so the run `count++` was priced with
+> no input. The fix (`Method._seam`, the `before` test; `tests/test_split.py`) counts it as an
+> input, as SinewSlim 0.2.4 does. On SinewSlim's parity subset (1,200 MLCQ long methods, 6,000
+> answers) it changes 70 answers in 28 methods: 62 costs rise, 6 fall, and 7 answers go from
+> feasible to not feasible. Step 14's published figures were computed before the fix; rerunning it
+> now gives the corrected ones. To reproduce the paper exactly, check out `f23dc66`.
+>
+> Step 14 rerun with the fix (`results/exploratory/split.20261114T144447Z.json`, beside the
+> published `split.20261028T143738Z.json`): of the 2,201 human-labelled units, 3 change. No split
+> form's MCC moves by more than 0.011, nor by more than 0.003 on the tool oracles. Of the figures
+> the paper quotes, the split cost's MCC (0.764) and its difference from length do not move; its
+> AUC within the long methods moves from 0.706 to 0.707, against length's 0.789, and its
+> difference from length from -0.083 to -0.082. No reading changes. Two differences that the paper does not quote, already small, now have intervals that
+> reach zero: `sum_m split cost` against `hvol_sum` on the confirm-half blobs ([-0.140, -0.000] to
+> [-0.138, +0.006]) and `split interface` against `nloc x [internal call >= 1]` on the confirm-half
+> long methods ([-0.181, -0.002] to [-0.174, +0.005]).
+
 ## Where it comes from
 
 Steps 9 to 13 settled what the reviewers' Long Method is. On the MLCQ confirm half, length at an
