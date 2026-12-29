@@ -73,8 +73,9 @@ weighted form minus complexity alone against MLCQ's human Blob, is
 readings go against it. What the data settle is at method level. What
 MLCQ's reviewers call a Long Method is an absolute length: a constant of
 \lwLengthCutoff{} lines or more, chosen on the explore half, reaches MCC
-\lwLengthMccConfirm{} on the confirm half, \lwLengthVsRule{} over the best
-per-repository form; every reviewer with ten or more positives, on their
+\lwLengthMccConfirm{} on the confirm half, \lwLengthVsRule{} over the
+per-repository rule gated on an internal call and \lwLengthVsAnyGate{},
+not resolved, gated on any call; every reviewer with ten or more positives, on their
 non-leaf reviews, has a best cutoff between \revCutoffMin{} and
 \revCutoffMax{} lines; and nothing
 measured inside a method, its calls, variables, data flow or the cost of
@@ -242,7 +243,7 @@ Everything in this section was computed after every oracle had been read,
 by scripts in the ancillary data with their outputs and digests; it is
 exploration and changes nothing above. The registered analysis had already
 shown that length ranks Long Methods best of every form, better than the
-registered cognitive signal, and that a gate on any internal call only
+registered cognitive signal, and that a gate on any call only
 zeroes the short trivial methods and so recalibrates the per-repository
 constant (percentile AUC against tokens
 \matchedGatePctVsTokensConfirm{} on confirm).
@@ -290,8 +291,11 @@ half (\lwConfirmRepos{} repositories, \lwConfirmUnits{} reviewed methods,
 or more. On confirm
 it flags \lwLengthFlagged{} methods with \lwLengthHits{} hits, MCC
 \lwLengthMccConfirm{} (precision \lwLengthPrecision{}, recall
-\lwLengthRecall{}), \lwLengthVsRule{} over the best per-repository form,
-the registered rule on length gated on any internal call. The MCC is flat
+\lwLengthRecall{}), \lwLengthVsRule{} over the registered rule on length
+gated on an internal call. Gated on any call, that rule read level with it
+on explore (\gatesAnyExploreMcc{} each) and better on confirm
+(\gatesAnyConfirmMcc{} against \gatesIntConfirmMcc{}); over it the
+constant leads by \lwLengthVsAnyGate{}, not resolved. The MCC is flat
 from 20 to 30 lines (\lwNlocTwentyMcc{} at 20, \lwNlocThirtyMcc{} at 30)
 and has fallen by 40 (\lwNlocFortyMcc{}), so the constant is a mid-twenties
 one rather than a sharp number.
@@ -369,7 +373,8 @@ interface reads as receiving much, the likely failure of the sign. No
 oracle names a complex algorithm; every oracle names a god unit, so the
 title's question is answered from that side only. Unresolved calls make $\mathit{out}$ a lower bound, and injected
 collaborators are invisible to static parsing. The study is Java only, and
-\mlcqOwnerTopShare{} of MLCQ's confirm half sits in ten owners. The primary
+\mlcqOwnerTopTenShare{} of MLCQ's confirm half sits in ten owners,
+\mlcqOwnerTopShare{} in Apache alone. The primary
 is underpowered by its own gate, no secondary is corrected for
 multiplicity, and the bootstraps are coarse at the tails. The post hoc readings of Section~\ref{sec:length} followed the constant
 onto the confirm half, so that half is a hold-out for the choice among the
@@ -411,7 +416,7 @@ plan, seed, decision rule and gate were fixed before the data existed; a
 replication needs no cooperation from the author, whose companion study,
 sampler and measurer these are. The work received no external funding.
 
-\small
+\footnotesize
 \let\oldthebibliography\thebibliography
 \renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\setlength{\itemsep}{2pt}}
 \begin{thebibliography}{99}

@@ -11,6 +11,7 @@ Reads   results/analysis.json            the confirmatory analysis (PLAN.md, Pro
                                          human population leaves out, for Section 6
         labels/mlcq-summary.json, sample/seed3-measured.json, analysis-hashes.txt
         results/exploratory/livewidth.*.json, split.*.json   the post hoc live width and split cost (steps 13, 14)
+        results/exploratory/gates.*.json                     the constant on length against both call gates (step 15)
 Writes  paper/generated/numbers.tex      one \\newcommand per number
         paper/generated/tab_*.tex        every table the paper places
 
@@ -277,8 +278,11 @@ def main() -> int:
     M("labelsLongLabelled", str(lab["long_method@method|labelled"]))
     M("labelsLongMeasured", str(lab["long_method@method|measured"]))
     M("labelsLongReviewedDeleted", str(lab["long_method_reviewed|on_deleted_files"]))
+    # owner_top_share is the largest single owner's share; owners_top lists the ten largest
     M("mlcqOwnerTopShare", pct(dg["mlcq"]["owner_top_share"]))
     M("seedThreeOwnerTopShare", pct(dg["seed3"]["owner_top_share"]))
+    for tag, s in (("mlcq", "mlcq"), ("seedThree", "seed3")):
+        M(f"{tag}OwnerTopTenShare", pct(sum(c for _, c in dg[s]["owners_top"]) / dg[s]["usable"]))
     M("mlcqApacheRepos", str(dict(dg["mlcq"]["owners_top"])["apache"]))
 
     # measurer validation (JavaParser's complexity against lizard's, explore half)
@@ -1289,6 +1293,21 @@ def main() -> int:
         M("lwLengthMccConfirm", rate(length["mcc"], 3)); M("lwLengthFlagged", str(length["flagged"])); M("lwLengthHits", str(length["hits"]))
         M("lwLengthPrecision", rate(length["precision"])); M("lwLengthRecall", rate(length["recall"]))
         M("lwLengthVsRule", est(length["vs_reference_mad_z"]))
+        # the constant against the gate on any call as well (scripts/exploratory_gates.py), read
+        # only if it was made from this live-width file and reproduces its estimate
+        gk, GT = latest("gates")
+        if GT and GT["livewidth"] == os.path.basename(lwk) and GT["reproduces_livewidth"]:
+            stamp("gates", gk, GT)
+            gc, gx = GT["halves"]["confirm"], GT["halves"]["explore"]
+            M("lwLengthVsAnyGate", est(gc["constant_vs_any"]))
+            M("gatesAnyVsIntConfirm", est(gc["any_vs_internal"]))
+            M("gatesAnyConfirmMcc", rate(gc["forms"][GT["any"]]["mcc"], 3))
+            M("gatesIntConfirmMcc", rate(gc["forms"][GT["internal"]]["mcc"], 3))
+            M("gatesAnyExploreMcc", rate(gx["forms"][GT["any"]]["mcc"], 3))
+            M("gatesIntExploreMcc", rate(gx["forms"][GT["internal"]]["mcc"], 3))
+            # the explore-half lead the internal-call gate was chosen as the reference on
+            M("gatesIntLeadExplore", rate(gx["forms"][GT["internal"]]["mcc"] - gx["forms"][GT["any"]]["mcc"], 4))
+            M("gatesAnyConfirmFlagged", str(gc["forms"][GT["any"]]["flagged"])); M("gatesAnyConfirmHits", str(gc["forms"][GT["any"]]["hits"]))
         others = [r for r in ho["rows"] if r["form"] != ho["length"]]
         M("lwHeldOutForms", str(len(others)))
         best = max(others, key=lambda r: r["mcc"])

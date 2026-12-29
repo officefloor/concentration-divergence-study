@@ -92,7 +92,8 @@ equal length a leaf is called a Long Method about as often as a non-leaf. The re
 Method is an absolute length, which a per-repository rule is the wrong
 model for: a constant of \lwLengthCutoff{} lines or more, chosen on the
 explore half, reaches MCC \lwLengthMccConfirm{} on the confirm half,
-\lwLengthVsRule{} over the best per-repository form, and in a post hoc exploration
+\lwLengthVsRule{} over the per-repository rule on length gated on an internal
+call and \lwLengthVsAnyGate{}, not resolved, over it gated on any call, and in a post hoc exploration
 no form built from the method's variables, its data flow or the cost of
 cutting it under that length does better.
 \end{abstract}
@@ -1112,7 +1113,7 @@ separating their own positive from their negative reviews at an MCC of \revCutof
 most \revNegMedianMax{}. That is an absolute constant, carried from
 reviewer to reviewer within a few lines, which is why a cutoff tuned on
 MLCQ beat the per-repository rule in the companion study and why no
-per-repository form here can reach it. At equal length a leaf is called a
+per-repository form here passes it. At equal length a leaf is called a
 Long Method about as often as a non-leaf (\revLeafFiftyRate{} against
 \revNonLeafFiftyRate{} at 26 to 50 lines, \revLeafHundredRate{} against
 \revNonLeafHundredRate{} at 51 to 100; over all long methods
@@ -1151,8 +1152,15 @@ a hold-out for the choice among those cutoffs alone, the grid having been
 drawn after the reviews of both halves had been read. On confirm it flags \lwLengthFlagged{} methods with
 \lwLengthHits{} hits, MCC \lwLengthMccConfirm{} (precision
 \lwLengthPrecision{}, recall \lwLengthRecall{}), \lwLengthVsRule{} over
-the best per-repository form, the registered rule on length gated on any
-internal call; the MCC is flat from 20 to 30 lines (\lwNlocTwentyMcc{} at
+the registered rule on length gated on an internal call, the per-repository
+form chosen as the reference because on the explore half it led the same
+rule gated on any call, by \gatesIntLeadExplore{} of pooled MCC
+(\gatesIntExploreMcc{} and \gatesAnyExploreMcc{} to three places). The
+any-call gate is the better per-repository form on confirm
+(\gatesAnyConfirmMcc{} against \gatesIntConfirmMcc{}, a difference of
+\gatesAnyVsIntConfirm{}); over it the constant's lead is
+\lwLengthVsAnyGate{}, not resolved, a pairing made after this paper's
+second version, on a reader's question. The MCC is flat from 20 to 30 lines (\lwNlocTwentyMcc{} at
 20, \lwNlocThirtyMcc{} at 30) and has fallen by 40 lines
 (\lwNlocFortyMcc{}), so the constant is a mid-twenties one rather than a
 sharp number. Two further post hoc readings were then made on the same
@@ -1430,9 +1438,10 @@ verdict.
 
 \paragraph{External.} Java only; a dynamically typed language resolves no
 call statically. MLCQ's repositories are concentrated in a few organisations
-(\mlcqOwnerTopShare{} of the confirm half in ten owners,
-\mlcqApacheRepos{} Apache) and the seed-3 sample is not
-(\seedThreeOwnerTopShare{}). Fontana's instances are extreme. The purpose
+(\mlcqOwnerTopTenShare{} of the confirm half in ten owners,
+\mlcqOwnerTopShare{} in Apache alone, \mlcqApacheRepos{} repositories) and
+the seed-3 sample is not (\seedThreeOwnerTopTenShare{} in ten owners,
+\seedThreeOwnerTopShare{} in the largest). Fontana's instances are extreme. The purpose
 stated in the plan, a definition that moves with the codebase as
 agent-maintained code changes what a normal level of complexity is, was not
 tested: no agent-written corpus with human labels exists at the scale a
